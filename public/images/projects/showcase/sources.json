@@ -1,0 +1,336 @@
+{
+  "originals": [
+    {
+      "name": "vitafit-group",
+      "attachmentId": "997e150f-c388-414f-a7ef-d4635a4000ec",
+      "source": "originals/vitafit-group.png",
+      "sha256": "1c07b9df4f74f10d1777fff18be1973a720af3b9453a5d956f4e83f27d3f2a57",
+      "width": 1086,
+      "height": 1448,
+      "asset": "vitafit-group.webp"
+    },
+    {
+      "name": "gachuurt-riverside",
+      "attachmentId": "63bc01ba-0720-44d0-8538-a287bcd4016d",
+      "source": "originals/gachuurt-riverside.png",
+      "sha256": "bede5a777019417610afebcc6948d0a032cb0dec53936d9e914bc2a57a24c193",
+      "width": 1305,
+      "height": 1206,
+      "asset": "gachuurt-riverside.webp"
+    },
+    {
+      "name": "khan-tugul-window",
+      "attachmentId": "08b70d82-23dc-4c57-a65a-664cb2893008",
+      "source": "originals/khan-tugul-window.png",
+      "sha256": "14f49cd185b1ac5f8458ab6f19a7b203fc816c03030ff1d85d5957e6d9c7b949",
+      "width": 1254,
+      "height": 1254,
+      "asset": "khan-tugul-window.webp"
+    },
+    {
+      "name": "chariot-residence",
+      "attachmentId": "df9c661b-9a64-4301-9f81-6428e3ea1096",
+      "source": "originals/chariot-residence.png",
+      "sha256": "0f913a97bb8ecdf6e452bf060fb495e7c7776c5161306a70116087c496c8a2a9",
+      "width": 526,
+      "height": 526,
+      "asset": "chariot-residence.webp"
+    },
+    {
+      "name": "khadat-villa-ii",
+      "attachmentId": "53e330ae-11b5-416f-ba30-ceefd81f7a4c",
+      "source": "originals/khadat-villa-ii.png",
+      "sha256": "0059fcabbd09062bc9ec7d4ef82220ac71f983531e75981939b6f8026cd73f08",
+      "width": 526,
+      "height": 526,
+      "asset": "khadat-villa-ii.webp"
+    },
+    {
+      "name": "khan-tugul-garden",
+      "attachmentId": "2d35c732-7dfc-4516-9fe4-08b6da742d61",
+      "source": "originals/khan-tugul-garden.png",
+      "sha256": "998d108acb91064a8211e501fbd0f4abafca0bb678d28b29e6bea885d60e3537",
+      "width": 526,
+      "height": 526,
+      "asset": "khan-tugul-garden.webp"
+    },
+    {
+      "name": "shine-yarmag",
+      "attachmentId": "a7432ddf-edd6-47df-afe0-9207511367f1",
+      "source": "originals/shine-yarmag.png",
+      "sha256": "34e4d0c77c5f0c1212b7238713181e5662377c068b1245dadf4554a98f89cd18",
+      "width": 526,
+      "height": 526,
+      "asset": "shine-yarmag.webp"
+    },
+    {
+      "name": "grand-hill-hotel",
+      "attachmentId": "a10a20e9-e884-49fd-889c-7a7ff8cb0cee",
+      "source": "originals/grand-hill-hotel.png",
+      "sha256": "6a0786c51892419ec05a5783a250aebd5f2d2f924e8990f6a6b7041454727f62",
+      "width": 526,
+      "height": 526,
+      "asset": "grand-hill-hotel.webp"
+    },
+    {
+      "name": "naran-place",
+      "attachmentId": "c3c0987c-00ce-40a9-b79f-51e1d763d5c7",
+      "source": "originals/naran-place.png",
+      "sha256": "504f0713f64b45b6aa28bdfbc66c6dce36794e7ea1607b83a5f181aafcee2131",
+      "width": 526,
+      "height": 526,
+      "asset": "naran-place.webp"
+    },
+    {
+      "name": "encanto-town",
+      "attachmentId": "1aa4236a-1035-4160-bfe3-ec07baa79fe5",
+      "source": "originals/encanto-town.png",
+      "sha256": "7b78fb2712c8acbef0e0735aae924c42741c43346b64e613ea0a847388396131",
+      "width": 526,
+      "height": 526,
+      "asset": "encanto-town.webp"
+    },
+    {
+      "name": "anar",
+      "attachmentId": "66a5c50f-6afd-458c-93b2-d1f490a81ab7",
+      "source": "originals/anar.png",
+      "sha256": "87debffb93a1a2f681db6efaa00a32c4f8499a72847d6a2b06c985f8ed75e894",
+      "width": 526,
+      "height": 526,
+      "asset": "anar.webp"
+    },
+    {
+      "name": "nab-group",
+      "attachmentId": "9c3d1c58-ea0e-4d3d-8e88-d0d0ab7ecf53",
+      "source": "originals/nab-group.png",
+      "sha256": "a5e7e762c4b6104ec72544fe31dc3b388a95940bb2be7f16df84581cb51125a9",
+      "width": 526,
+      "height": 526,
+      "asset": "nab-group.webp"
+    },
+    {
+      "name": "pepsi",
+      "attachmentId": "baff3d36-a9cc-4033-a31b-b3e02db4a012",
+      "source": "originals/pepsi.png",
+      "sha256": "117395b5063c8be02ac97e3fe3f16f96fe9f1d246d6fab8cbdd61856beb04e62",
+      "width": 526,
+      "height": 526,
+      "asset": "pepsi.webp"
+    },
+    {
+      "name": "urgoo-cinemas",
+      "attachmentId": "1a8779d4-8e97-4605-8b80-20f80666a196",
+      "source": "originals/urgoo-cinemas.png",
+      "sha256": "6e2c5abec9cbecd54a39428797e968381fcea20381ff200829a68e5a005ea1d8",
+      "width": 526,
+      "height": 526,
+      "asset": "urgoo-cinemas.webp"
+    },
+    {
+      "name": "khandgait-villa",
+      "attachmentId": "0b6e6776-9d15-44a4-9b44-2e6f16fe32c4",
+      "source": "originals/khandgait-villa.png",
+      "sha256": "487717e904440422b004c91a5d225d939f96c571b141676f957d079b2a515814",
+      "width": 526,
+      "height": 526,
+      "asset": "khandgait-villa.webp"
+    },
+    {
+      "name": "global-residence",
+      "attachmentId": "da71af17-6846-4816-89e3-9ce4252ef9a1",
+      "source": "originals/global-residence.png",
+      "sha256": "e6cf6c2f33325335bc4646967cec9761b91090e499a533259d0a9fd20f2e5e2e",
+      "width": 519,
+      "height": 1024,
+      "asset": "global-residence.webp"
+    },
+    {
+      "name": "active-garden",
+      "attachmentId": "33f0ebdc-f35a-4c2a-9c18-26445de183f5",
+      "source": "originals/active-garden.png",
+      "sha256": "ce21fe9c786e9757a31b31d896ce5d0d09ba8557b2496ad76cb56b32453dd95c",
+      "width": 1017,
+      "height": 1024,
+      "asset": "active-garden.webp"
+    }
+  ],
+  "logos": [
+    {
+      "name": "vitafit-group",
+      "source": "vitafit-group",
+      "crop": [
+        100,
+        255,
+        360,
+        235
+      ],
+      "asset": "logos/vitafit-group.png"
+    },
+    {
+      "name": "gachuurt-riverside",
+      "source": "gachuurt-riverside",
+      "crop": [
+        805,
+        40,
+        470,
+        205
+      ],
+      "asset": "logos/gachuurt-riverside.png"
+    },
+    {
+      "name": "khan-tugul",
+      "source": "khan-tugul-window",
+      "crop": [
+        785,
+        1050,
+        340,
+        115
+      ],
+      "asset": "logos/khan-tugul.png"
+    },
+    {
+      "name": "chariot-residence",
+      "source": "chariot-residence",
+      "crop": [
+        178,
+        42,
+        180,
+        118
+      ],
+      "asset": "logos/chariot-residence.png"
+    },
+    {
+      "name": "khadat-villa-ii",
+      "source": "khadat-villa-ii",
+      "crop": [
+        416,
+        3,
+        106,
+        65
+      ],
+      "asset": "logos/khadat-villa-ii.png"
+    },
+    {
+      "name": "shine-yarmag",
+      "source": "shine-yarmag",
+      "crop": [
+        388,
+        0,
+        96,
+        109
+      ],
+      "asset": "logos/shine-yarmag.png"
+    },
+    {
+      "name": "grand-hill-hotel",
+      "source": "grand-hill-hotel",
+      "crop": [
+        350,
+        44,
+        154,
+        90
+      ],
+      "asset": "logos/grand-hill-hotel.png"
+    },
+    {
+      "name": "naran-place",
+      "source": "naran-place",
+      "crop": [
+        30,
+        20,
+        150,
+        118
+      ],
+      "asset": "logos/naran-place.png"
+    },
+    {
+      "name": "encanto-town",
+      "source": "encanto-town",
+      "crop": [
+        371,
+        22,
+        126,
+        108
+      ],
+      "asset": "logos/encanto-town.png"
+    },
+    {
+      "name": "anar",
+      "source": "anar",
+      "crop": [
+        40,
+        94,
+        119,
+        100
+      ],
+      "asset": "logos/anar.png"
+    },
+    {
+      "name": "nab-group",
+      "source": "nab-group",
+      "crop": [
+        45,
+        38,
+        243,
+        79
+      ],
+      "asset": "logos/nab-group.png"
+    },
+    {
+      "name": "pepsi",
+      "source": "pepsi",
+      "crop": [
+        49,
+        49,
+        115,
+        117
+      ],
+      "asset": "logos/pepsi.png"
+    },
+    {
+      "name": "urgoo-cinemas",
+      "source": "urgoo-cinemas",
+      "crop": [
+        48,
+        30,
+        125,
+        124
+      ],
+      "asset": "logos/urgoo-cinemas.png"
+    },
+    {
+      "name": "khandgait-villa",
+      "source": "khandgait-villa",
+      "crop": [
+        30,
+        65,
+        112,
+        89
+      ],
+      "asset": "logos/khandgait-villa.png"
+    },
+    {
+      "name": "global-residence",
+      "source": "global-residence",
+      "crop": [
+        116,
+        790,
+        316,
+        120
+      ],
+      "asset": "logos/global-residence.png"
+    },
+    {
+      "name": "active-garden",
+      "source": "active-garden",
+      "crop": [
+        24,
+        15,
+        267,
+        72
+      ],
+      "asset": "logos/active-garden.png"
+    }
+  ],
+  "note": "Only the 17 images in the current user message are used for project rows. Original PNG files remain byte-for-byte unchanged. WebP photographs retain the full original image and embedded building logo. Logo PNGs are lossless rectangular extracts from the matching image, including their original background. No masking, redrawing, generated artwork or replacement logos are used."
+}

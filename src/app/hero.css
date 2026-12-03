@@ -1,0 +1,25 @@
+/* Inner-page heroes share the homepage's entrance timing and keyframes. */
+.hero-entrance { animation: fade-up .8s cubic-bezier(.2,.6,.35,1) both; }
+.hero-step-1 { animation-delay: .03s; }
+.hero-step-2 { animation-delay: .13s; }
+.hero-step-3 { animation-delay: .23s; }
+.hero-step-4 { animation-delay: .33s; }
+.hero-image-reveal { animation: home-image-reveal 1.65s ease-out both; }
+.hero-ambient-glow { position: absolute; z-index: -1; width: min(1000px,100vw); height: 660px; right: -170px; top: -420px; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse,#227bff35,transparent 66%); animation: glow-drift 18s ease-in-out infinite alternate; }
+.page-hero-animated::before { display: none; }
+
+.page-hero-steel { background: #7896a8; color: #14283d; border-bottom: 1px solid #dce2e7; }
+.page-hero-steel .page-hero-grid { background-image: linear-gradient(90deg,#dce2e726 1px,transparent 1px); }
+.page-hero-steel .hero-ambient-glow { background: radial-gradient(ellipse,#dce2e755,transparent 66%); }
+.page-hero-steel .eyebrow,
+.page-hero-steel .breadcrumbs,
+.page-hero-steel .breadcrumbs [aria-current],
+.page-hero-steel .page-hero-bottom > p { color: #14283d; }
+.page-hero-steel .eyebrow > span { background: #dce2e7; }
+.page-hero-steel .breadcrumbs a:hover { color: #07162c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-entrance,
+  .hero-image-reveal,
+  .hero-ambient-glow { animation: none !important; transform: none !important; opacity: 1 !important; }
+}

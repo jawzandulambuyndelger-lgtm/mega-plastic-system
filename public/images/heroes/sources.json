@@ -1,0 +1,29 @@
+{
+  "note": "Latest user-selected hero illustrations, used as page backgrounds without assigning a completed project, a specific machine model or technical specifications. Originals retained unchanged; full-frame WebP conversions.",
+  "images": [
+    {
+      "name": "products",
+      "attachmentId": "dc1e259e-6683-40b2-9bc9-6f93047b5025",
+      "originalSha256": "1dea5720c41d75b75d590a63a562afa11418fe567608a2a9d18656d239201007",
+      "width": 2000,
+      "height": 667,
+      "asset": "products.webp"
+    },
+    {
+      "name": "technology",
+      "attachmentId": "a9ecd07c-beb8-4ca8-93cd-2df694e1a9ba",
+      "originalSha256": "721085a96591e7f00cb7dcab7ccbc2f35e6c642c76ac7eb5a34f15dcdec96f23",
+      "width": 2000,
+      "height": 667,
+      "asset": "technology.webp"
+    },
+    {
+      "name": "contact",
+      "attachmentId": "1a55afa6-b4a5-4cfd-9ab4-ce89102ec974",
+      "originalSha256": "aae6a75d4e010db0aaf127b4e9f7a5160f44c4da7c9a027321c024df132aab71",
+      "width": 640,
+      "height": 400,
+      "asset": "contact.webp"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "archive": "megaplastic_projects_original_preserved.zip",
+  "attachmentId": "045c6d7c-b907-495a-b42f-6ff59b2654ee-zip",
+  "note": "All 16 JPEGs copied byte-for-byte from the latest user-provided ZIP. No cropping, editing, re-encoding or generated additions. Next.js serves optimized display derivatives. Khadat Villa II removed at the user’s explicit request.",
+  "images": [
+    {
+      "original": "project-01.jpg",
+      "asset": "active-garden.jpg",
+      "sha256": "35a850db031ad0b93f2f3345a602f256549faaaa73bc961ceeab5e411cf69258"
+    },
+    {
+      "original": "project-02.jpg",
+      "asset": "global-residence.jpg",
+      "sha256": "984e71963fcfc31fe66749cf388c495ed069dd68bc77c99e744078ccfce5acff"
+    },
+    {
+      "original": "project-03.jpg",
+      "asset": "gachuurt-riverside.jpg",
+      "sha256": "c276d919fb8159a37140ab6880db5f8037e2f38d5bce8f1ac23525558e19d32a"
+    },
+    {
+      "original": "project-04.jpg",
+      "asset": "khan-tugul-window.jpg",
+      "sha256": "32651b406533ac6583aba83178679e1073cdf935ab97e15fdfcbf15a80f31246"
+    },
+    {
+      "original": "project-05.jpg",
+      "asset": "chariot-residence.jpg",
+      "sha256": "ad1f092affef1649cc5d37937c669c377b2e19c2cb8f52cf7791fc5bad313106"
+    },
+    {
+      "original": "project-06.jpg",
+      "asset": "khan-tugul-garden.jpg",
+      "sha256": "159c35eba79fb6b63e0a3376f6828e4afd0099e3fe67dd204bb7a8e4b18f2866"
+    },
+    {
+      "original": "project-07.jpg",
+      "asset": "khandgait-villa.jpg",
+      "sha256": "7a16a2fe42b4258ab2ca629712fe24b8af03674ab5d057ac93c2848bb167d341"
+    },
+    {
+      "original": "project-08.jpg",
+      "asset": "shine-yarmag.jpg",
+      "sha256": "b45624a4a475bf6b6f6f624d16077323374deb3be96b6f7915acf0ba8967d6db"
+    },
+    {
+      "original": "project-09.jpg",
+      "asset": "grand-hill-hotel.jpg",
+      "sha256": "5d863d20dbb914c9432e4214b7c6b5e10629bb93d158f35511bb6336f4976445"
+    },
+    {
+      "original": "project-10.jpg",
+      "asset": "naran-place.jpg",
+      "sha256": "4d920bf125bfe14b8c0a9264ac7625115e57b2bb36414acf391e52ab0c602ccc"
+    },
+    {
+      "original": "project-11.jpg",
+      "asset": "encanto-town.jpg",
+      "sha256": "b4088b633ce69fc8e005b5e2cbae51947c3554daeddc53e6c456cf538037e558"
+    },
+    {
+      "original": "project-12.jpg",
+      "asset": "anar.jpg",
+      "sha256": "4ce8458ae9d465be539040dcc7ad4125250048ba37dadc5bcf2fad82d3c4c798"
+    },
+    {
+      "original": "project-13.jpg",
+      "asset": "nab-group.jpg",
+      "sha256": "be918a5ed04fc368c3a4bec22ecd1d41bc124df5ff70ffef7d5d027dcc69b014"
+    },
+    {
+      "original": "project-14.jpg",
+      "asset": "urgoo-cinemas.jpg",
+      "sha256": "08d11943b91e5c0cc1939136c6bfdccd906e5e552af966d05a3536817c789b63"
+    },
+    {
+      "original": "project-15.jpg",
+      "asset": "pepsi.jpg",
+      "sha256": "0f974be28d548fef1b60fa04a9a9691791da29e74a9e1771ca3b38d6457e9e1b"
+    },
+    {
+      "original": "project-16.jpg",
+      "asset": "vitafit-group.jpg",
+      "sha256": "b727f8f0ceae882e249186bb2de043cb11a190e795dc1398ad165ac2b86c9001"
+    }
+  ]
+}

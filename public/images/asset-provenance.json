@@ -1,0 +1,24 @@
+{
+  "archive": "MEGAPLASTIC_ALL_USER_IMAGES.zip",
+  "notes": "Original company assets were supplied in MEGAPLASTIC_ALL_USER_IMAGES.zip. The homepage facade, About entrance visual and white/cyan logo reference were supplied separately by the user on 2026-12-02. The hero visuals are not assigned to a named completed project. Company logo variants retain the original artwork and the requested colour treatment. Khadat Villa 2 remains matched to its supplied poster. Door posters remain independent and uncropped. Official brand artwork has a separate source manifest in images/brands; the partner/brand heading uses company-supplied wording.",
+  "sources": {
+    "logo": "01_company_logo/megaplastic-logo-original.webp",
+    "khadat": "02_project_and_building_images/private-house-project.webp",
+    "technician": "03_factory_and_equipment/equipment-technician.webp",
+    "operation": "03_factory_and_equipment/factory-machine-operation.webp",
+    "profile": "07_other_company_visuals/window-profile-product-reference.webp",
+    "interior": "07_other_company_visuals/glass-window-interior-visual.webp",
+    "homepage": "08_homepage_visuals/glass-facade-hero.png",
+    "logoReference": "10_logo_reference/light-logo-reference.png",
+    "about": "11_about_visuals/glass-entrance.png",
+    "projectsHero": "12_projects_visuals/megaplastic-projects-poster.png"
+  },
+  "doorSlugs": [
+    "exterior-doors",
+    "fire-doors",
+    "insulated-garage-doors",
+    "high-speed-curtain-doors",
+    "loading-dock-systems",
+    "interior-doors"
+  ]
+}

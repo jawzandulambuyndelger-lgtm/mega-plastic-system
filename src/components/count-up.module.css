@@ -1,0 +1,3 @@
+.counter { display: inline-grid; font-variant-numeric: tabular-nums; }
+.reserve,.value { grid-area: 1 / 1; }
+.reserve { visibility: hidden; }

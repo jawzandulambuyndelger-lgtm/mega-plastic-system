@@ -6,7 +6,7 @@ import { Icon } from "@/components/icon";
 import { Eyebrow } from "@/components/ui";
 import { resolveLocale, type LocaleParams } from "@/lib/locale";
 import { pageMetadata } from "@/lib/metadata";
-import { ProjectStack } from "./project-stack";
+import { ProjectCarousel } from "./project-carousel";
 import styles from "./projects.module.css";
 
 export async function generateMetadata({ params }: { params: LocaleParams }) {
@@ -17,13 +17,11 @@ export async function generateMetadata({ params }: { params: LocaleParams }) {
 export default async function ProjectsPage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params);
   const d = getCopy(locale);
-  // Both supplied Khan Tugul photographs remain separate, without inventing a second project.
-  const cards = showcaseProjects.flatMap(project => project.photos.map((image, index) => ({
-    id: `${project.id}-${index}`,
-    project: project.id,
-    image,
+  const cards = showcaseProjects.filter(project => project.photos.length > 0).map(project => ({
+    id: project.id,
+    photos: project.photos,
     name: tx(project.name, locale),
-  })));
+  }));
 
   return <div className={styles.page}>
     <section className={styles.hero} aria-labelledby="projects-heading" data-projects-hero>
@@ -44,6 +42,6 @@ export default async function ProjectsPage({ params }: { params: LocaleParams })
         </div>
       </div>
     </section>
-    <ProjectStack cards={cards} label={d.nav.projects} />
+    <ProjectCarousel cards={cards} locale={locale} label={d.nav.projects} />
   </div>;
 }

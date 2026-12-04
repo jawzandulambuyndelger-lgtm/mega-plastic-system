@@ -103,29 +103,16 @@ test("mobile navigation opens, closes, handles Escape and releases scroll", asyn
   await toggle.click(); await page.setViewportSize({ width: 1200, height: 900 }); await expect(page.locator(".mobile-menu")).not.toBeVisible(); expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
 });
 
-async function setProjectProgress(page: Page, progress: number) {
-  await page.evaluate(progress => {
-    const section = document.querySelector<HTMLElement>("[data-projects-scroll]")!;
-    const stage = section.querySelector<HTMLElement>("[data-project-stage]")!;
-    const steps = section.querySelectorAll("[data-project-card]").length - 1;
-    const start = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
-    const step = (section.offsetHeight - stage.offsetHeight) / steps;
-    window.scrollTo({ top: start + step * progress, behavior: "instant" });
-  }, progress);
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-}
-
-test("Projects contains the selected hero, unique photos and only names below images", async ({ page, request }) => {
+test("Projects carousel preserves all approved projects, photographs and localized hero", async ({ page, request }) => {
+  test.setTimeout(120000);
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
-  const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).not.toContain("/projects/");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/projects/");
   for (const locale of ["mn", "en"] as const) {
     await page.goto(`/${locale}/projects`);
-    const cards = page.locator("[data-project-card]");
-    await expect(cards).toHaveCount(16);
-    await expect(page.locator("[data-project-photo] img")).toHaveCount(16);
-    await expect(page.locator('[data-project="khadat-villa-ii"]')).toHaveCount(0);
-    await expect(page.locator("[data-project-logo]")).toHaveCount(0);
+    const carousel = page.locator("[data-project-carousel]");
+    await expect(page.locator("[data-project-slide]")).toHaveCount(showcaseProjects.length);
+    await expect(page.locator("[data-project-photo] img")).toHaveCount(showcaseProjects.flatMap(project => project.photos).length);
+    await expect(page.locator('[data-project="khadat-villa-ii"], [data-project-logo], [data-project-metadata]')).toHaveCount(0);
     await expect(page.locator("h1")).toHaveText(projectsHero.title[locale]);
     await expect(page.locator("[data-projects-intro]")).toHaveText(projectsHero.intro[locale]);
     await expect(page.locator("[data-projects-hero] .eyebrow")).toHaveText(getCopy(locale).nav.projects);
@@ -140,89 +127,400 @@ test("Projects contains the selected hero, unique photos and only names below im
     expect(heroPlacement.introBottom).toBeLessThanOrEqual(heroPlacement.heroBottom);
     expect(new URL(await page.locator("[data-projects-hero] img").getAttribute("src") ?? "", "http://localhost").searchParams.get("url")).toBe(projectsHero.image);
     await expect(page.locator("[data-projects-hero] nav a")).toHaveAttribute("href", `/${locale}`);
-    const expected = showcaseProjects.flatMap(project => project.photos.map(image => ({ image, name: project.name[locale] })));
-    for (const [index, item] of expected.entries()) {
-      const card = cards.nth(index);
-      await expect(card.locator("h2")).toHaveText(item.name);
-      await expect(card.locator("img")).toHaveCount(1);
-      await expect(card.locator("a,button,p,svg,time,[data-project-logo]")).toHaveCount(0);
-      expect((await card.innerText()).trim()).toBe(item.name);
-      const image = card.locator("img");
-      expect(new URL(await image.getAttribute("src") ?? "", "http://localhost").searchParams.get("url")).toBe(item.image);
-      await expect(image).toHaveCSS("object-fit", "cover");
-      if (page.viewportSize()!.width >= 768) await setProjectProgress(page, index);
-      else await page.locator("[data-project-track]").evaluate((track, index) => {
-        const cards = track.querySelectorAll<HTMLElement>("[data-project-card]");
-        (track as HTMLElement).scrollLeft = cards[index].offsetLeft - 18;
-      }, index);
-      await expect.poll(() => image.evaluate(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)).toBe(true);
+    await expect(page.locator("[data-project-total]")).toHaveText(String(showcaseProjects.length).padStart(2,"0"));
+    for (const [index, project] of showcaseProjects.entries()) {
+      await expect(carousel).toHaveAttribute("data-active-index",String(index));
+      await expect(page.locator("[data-project-name]")).toHaveText(project.name[locale]);
+      await expect(page.locator("[data-project-current]")).toHaveText(String(index+1).padStart(2,"0"));
+      const active = page.locator('[data-slide-position="active"]');
+      await expect(active).toHaveAttribute("data-project-slide",project.id);
+      await expect(active.locator("img")).toHaveCount(project.photos.length);
+      for (const [photoIndex, path] of project.photos.entries()) {
+        const image = active.locator("img").nth(photoIndex);
+        expect(new URL(await image.getAttribute("src") ?? "", "http://localhost").searchParams.get("url")).toBe(path);
+        await expect(image).toHaveCSS("object-fit","contain");
+        await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0)).toBe(true);
+        if (project.photos.length>1) {
+          await page.locator(`[data-project-photo-choice="${photoIndex}"]`).click();
+          await expect(active.locator('[data-active-photo="true"] img')).toHaveAttribute("alt",project.name[locale]);
+          expect(new URL(await active.locator('[data-active-photo="true"] img').getAttribute("src") ?? "", "http://localhost").searchParams.get("url")).toBe(path);
+          await expect(page.locator("[data-project-current]")).toHaveText(String(index+1).padStart(2,"0"));
+        }
+      }
+      await page.locator("[data-project-next]").click();
     }
+    await expect(carousel).toHaveAttribute("data-active-index","0");
     const sources = await page.locator("[data-project-photo] img").evaluateAll(images => images.map(image => new URL((image as HTMLImageElement).src).searchParams.get("url")));
-    expect(new Set(sources).size).toBe(16);
+    expect(new Set(sources).size).toBe(showcaseProjects.flatMap(project => project.photos).length);
     await noOverflow(page);
     const removed = await page.goto(`/${locale}/projects/khadat-townhouse-villa-2`); expect(removed?.status()).toBe(404);
   }
   expect(errors).toEqual([]);
 });
 
-test("Projects enter from the right, overlap, release scrolling and support reduced motion", async ({ page }) => {
-  await page.goto("/mn/projects");
-  const section = page.locator("[data-projects-scroll]");
-  const cards = page.locator("[data-project-card]");
-  const width = page.viewportSize()!.width;
-  await expect(page.locator("[data-projects-hero]")).toHaveCSS("height", width >= 1200 ? "420px" : width >= 768 ? "360px" : "320px");
-  if (width >= 768) {
-    await expect(section).toHaveAttribute("data-stack-mode", "scroll");
-    await setProjectProgress(page, 0);
-    const first = (await cards.nth(0).boundingBox())!;
-    const next = (await cards.nth(1).boundingBox())!;
-    expect(next.x).toBeGreaterThanOrEqual(width);
-    await setProjectProgress(page, .75);
-    const firstMoving = (await cards.nth(0).boundingBox())!;
-    const nextMoving = (await cards.nth(1).boundingBox())!;
-    expect(nextMoving.x).toBeLessThan(next.x);
-    expect(nextMoving.x).toBeLessThan(firstMoving.x + firstMoving.width);
-    expect(firstMoving.x).toBeLessThan(first.x);
-    expect(firstMoving.width).toBeCloseTo(first.width, 1);
-    expect(firstMoving.height).toBeCloseTo(first.height, 1);
-    const hit = await page.evaluate(({x,y}) => document.elementFromPoint(x,y)?.closest("[data-project-card]")?.getAttribute("data-project-card"), { x: nextMoving.x + 30, y: nextMoving.y + 30 });
-    expect(hit).toBe(await cards.nth(1).getAttribute("data-project-card"));
-    await setProjectProgress(page, 1);
-    const firstBehind = (await cards.nth(0).boundingBox())!;
-    const nextActive = (await cards.nth(1).boundingBox())!;
-    expect(nextActive.x - firstBehind.x).toBeCloseTo(width >= 1200 ? 100 : 80, 0);
-    await setProjectProgress(page, .25);
-    expect((await cards.nth(1).boundingBox())!.x).toBeGreaterThan(nextMoving.x);
-    await setProjectProgress(page, 15);
-    const last = (await cards.last().boundingBox())!;
-    expect(last.x).toBeGreaterThanOrEqual(0);
-    expect(last.x + last.width).toBeLessThanOrEqual(width);
-    await page.evaluate(() => window.scrollBy({top:300,behavior:"instant"}));
-    await expect.poll(async () => (await cards.last().boundingBox())!.y).toBeLessThan(last.y - 100);
-  } else {
-    await expect(section).toHaveAttribute("data-stack-mode", "swipe");
-    const track = page.locator("[data-project-track]");
-    await expect(cards.first()).toHaveCSS("width", "320px");
-    await expect(cards.first()).toHaveCSS("height", "350px");
-    await track.focus(); await page.keyboard.press("ArrowRight");
-    await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
-    await track.evaluate(element => { element.scrollLeft = element.scrollWidth; });
-    await expect.poll(async () => (await cards.last().boundingBox())!.x).toBeLessThan(width);
+async function swipeProject(page: Page, direction: "left"|"right", touch: boolean) {
+  const viewport = page.locator("[data-project-viewport]");
+  await viewport.scrollIntoViewIfNeeded();
+  const box=(await viewport.boundingBox())!;
+  const y=box.y+box.height/2;
+  const active=(await page.locator('[data-slide-position="active"]').boundingBox())!;
+  const next=(await page.locator('[data-slide-position="next"]').boundingBox())!;
+  const step=Math.max(80,Math.abs(next.x+next.width/2-active.x-active.width/2));
+  const sign=direction==="left"?-1:1;
+  const start=box.x+box.width/2-sign*step*.4;
+  const end=start+sign*step*.85;
+  if(touch){
+    const client=await page.context().newCDPSession(page);
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:start,y}]});
+    for(let i=1;i<=8;i++)await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:start+(end-start)*i/8,y}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await client.detach();
+  }else{
+    await page.mouse.move(start,y);await page.mouse.down();await page.mouse.move(end,y,{steps:10});await page.mouse.up();
   }
-  const placement = await cards.first().evaluate(card => ({ photo:card.querySelector("[data-project-photo]")!.getBoundingClientRect().bottom, name:card.querySelector("h2")!.getBoundingClientRect().top }));
-  expect(placement.name).toBeGreaterThanOrEqual(placement.photo - 1);
-  await page.locator("footer").scrollIntoViewIfNeeded();
-  await expect(page.locator("footer")).toBeInViewport();
-  await noOverflow(page);
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload();
-  await expect(section).toHaveAttribute("data-stack-mode", "static");
-  await expect(page.locator("[data-project-stage]")).toHaveCSS("position", "static");
-  await expect(cards.last()).toHaveCSS("transform", "none");
-  await cards.last().scrollIntoViewIfNeeded();
-  await expect(cards.last()).toBeInViewport();
-  await page.setViewportSize({ width: 320, height: 720 });
-  await noOverflow(page);
-  expect(await page.locator("[data-projects-hero]").evaluate(hero => hero.querySelector("[data-projects-intro]")!.getBoundingClientRect().bottom <= hero.getBoundingClientRect().bottom)).toBe(true);
+}
+
+async function expectCenteredProject(page: Page, index: number) {
+  await expect(page.locator('[data-project-carousel]')).toHaveAttribute('data-active-index', String(index));
+  await expect(page.locator('[data-project-name]')).toHaveText(showcaseProjects[index].name.mn);
+  await expect(page.locator('[data-project-current]')).toHaveText(String(index + 1).padStart(2, '0'));
+  const active = page.locator('[data-slide-position="active"]');
+  await expect(active).toHaveAttribute('data-project-slide', showcaseProjects[index].id);
+  await expect(active).toHaveCSS('opacity', '1');
+  await expect.poll(async () => {
+    const image = (await active.boundingBox())!;
+    const frame = (await page.locator('[data-project-viewport]').boundingBox())!;
+    return Math.abs(image.x + image.width / 2 - frame.x - frame.width / 2);
+  }).toBeLessThan(2);
+  await expect(page.locator('[data-project-viewport]')).toHaveAttribute('data-dragging', 'false');
+}
+
+async function prepareProjectPointer(page: Page) {
+  await page.mouse.move(2, 2);
+  await page.goto('/mn/projects');
+  const viewport = page.locator('[data-project-viewport]');
+  await viewport.scrollIntoViewIfNeeded();
+  await expectCenteredProject(page, 0);
+  await viewport.evaluate(element => element.addEventListener('pointerdown', event => {
+    (element as HTMLElement).dataset.testPointerId = String((event as PointerEvent).pointerId);
+  }));
+  const frame = (await viewport.boundingBox())!;
+  const active = (await page.locator('[data-slide-position="active"]').boundingBox())!;
+  const next = (await page.locator('[data-slide-position="next"]').boundingBox())!;
+  const step = Math.max(80, Math.abs(next.x + next.width / 2 - active.x - active.width / 2));
+  return { viewport, frame, step };
+}
+
+test('Projects carousel keeps dragging beyond all four edges and the browser viewport', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile', 'Mobile uses the native touch swipe tests.');
+  test.setTimeout(120000);
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  for (const edge of ['left', 'right', 'top', 'bottom'] as const) {
+    const { viewport, frame, step } = await prepareProjectPointer(page);
+    const x = edge === 'left' ? frame.x + 20 : edge === 'right' ? frame.x + frame.width - 20 : frame.x + frame.width / 2;
+    const y = frame.y + frame.height / 2;
+    const outsideY = edge === 'top' ? -24 : edge === 'bottom' ? page.viewportSize()!.height + 24 : y;
+    const outsideX = (distance: number) => edge === 'left' ? frame.x - step * distance : edge === 'right' ? frame.x + frame.width + step * distance : x - step * distance;
+    await page.mouse.move(x, y); await page.mouse.down();
+    const pointerId = Number(await viewport.getAttribute('data-test-pointer-id'));
+    expect(await viewport.evaluate((element, id) => element.hasPointerCapture(id), pointerId)).toBe(true);
+    if (edge === 'top' || edge === 'bottom') await page.mouse.move(x, outsideY);
+    await page.mouse.move(outsideX(1.1), outsideY);
+    await expect(viewport).toHaveAttribute('data-dragging', 'true');
+    const first = page.locator(`[data-project-slide="${showcaseProjects[0].id}"]`);
+    const outsideTransform = await first.evaluate(element => getComputedStyle(element).transform);
+    await page.mouse.move(outsideX(1.8), outsideY); // One fast move while already outside.
+    await expect.poll(() => first.evaluate(element => getComputedStyle(element).transform)).not.toBe(outsideTransform);
+    await expect(viewport).toHaveAttribute('data-dragging', 'true');
+    expect(await viewport.evaluate((element, id) => element.hasPointerCapture(id), pointerId)).toBe(true);
+    const expected = edge === 'right' ? showcaseProjects.length - 2 : 2;
+    await page.mouse.up();
+    await expectCenteredProject(page, expected);
+    await expect(page.locator('[data-project-carousel]')).toHaveAttribute('data-following', 'false');
+    expect(await viewport.evaluate((element, id) => element.hasPointerCapture(id), pointerId)).toBe(false);
+    const settled = await page.locator('[data-slide-position="active"]').evaluate(element => getComputedStyle(element).transform);
+    await page.mouse.move(outsideX(2.1), outsideY);
+    await page.waitForTimeout(100);
+    expect(await page.locator('[data-slide-position="active"]').evaluate(element => getComputedStyle(element).transform)).toBe(settled);
+    await expect(viewport).toHaveAttribute('data-dragging', 'false');
+    await noOverflow(page);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Projects carousel survives unavailable/lost capture and cleans up on cancel or blur', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'The fallback paths are checked once; mobile swipe runs separately.');
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1920, height: 1200 });
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  for (const mode of ['unavailable', 'lost'] as const) {
+    const { viewport, frame } = await prepareProjectPointer(page);
+    if (mode === 'unavailable') await viewport.evaluate(element => {
+      element.setPointerCapture = () => { throw new DOMException('Capture unavailable', 'InvalidStateError'); };
+    });
+    const x = frame.x + 18, y = frame.y + frame.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    const pointerId = Number(await viewport.getAttribute('data-test-pointer-id'));
+    await page.mouse.move(x + 12, y);
+    await expect(viewport).toHaveAttribute('data-dragging', 'true');
+    if (mode === 'lost') {
+      expect(await viewport.evaluate((element, id) => element.hasPointerCapture(id), pointerId)).toBe(true);
+      await viewport.evaluate((element, id) => element.releasePointerCapture(id), pointerId);
+    }
+    expect(await viewport.evaluate((element, id) => element.hasPointerCapture(id), pointerId)).toBe(false);
+    await page.mouse.move(frame.x - 30, y);
+    await expect(viewport).toHaveAttribute('data-dragging', 'true');
+    const first = page.locator(`[data-project-slide="${showcaseProjects[0].id}"]`);
+    const outside = await first.evaluate(element => getComputedStyle(element).transform);
+    await page.mouse.move(frame.x - 90, y);
+    await expect.poll(() => first.evaluate(element => getComputedStyle(element).transform)).not.toBe(outside);
+    await expect(viewport).toHaveAttribute('data-dragging', 'true');
+    await page.mouse.up();
+    await page.mouse.move(2, 2);
+    await expectCenteredProject(page, 0);
+    await expect(page.locator('[data-project-carousel]')).toHaveAttribute('data-following', 'false');
+  }
+  for (const ending of ['cancel', 'blur'] as const) {
+    const { viewport, frame, step } = await prepareProjectPointer(page);
+    const x = frame.x + frame.width / 2, y = frame.y + frame.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x - step * .75, y, { steps: 4 });
+    await expect(viewport).toHaveAttribute('data-dragging', 'true');
+    const pointerId = Number(await viewport.getAttribute('data-test-pointer-id'));
+    if (ending === 'cancel') await viewport.dispatchEvent('pointercancel', { pointerId, pointerType: 'mouse', isPrimary: true });
+    else await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expectCenteredProject(page, 1);
+    expect(await viewport.evaluate((element, id) => element.hasPointerCapture(id), pointerId)).toBe(false);
+    await page.mouse.move(2, 2); await page.mouse.up();
+    await expectCenteredProject(page, 1);
+    await expect(page.locator('[data-project-carousel]')).toHaveAttribute('data-following', 'false');
+  }
+  expect(errors).toEqual([]);
+});
+
+test("Projects carousel responds to horizontal wheel scrolling and ignores pointer movement", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "Touch swipe is covered by the native mobile gesture tests.");
+  for (const locale of ["mn", "en"] as const) {
+    await page.goto(`/${locale}/projects`);
+    const carousel = page.locator("[data-project-carousel]");
+    const viewport = page.locator("[data-project-viewport]");
+    await page.mouse.move(2, 2);
+    await viewport.scrollIntoViewIfNeeded();
+    const stage = (await viewport.boundingBox())!;
+    const x = stage.x + stage.width / 2, y = stage.y + stage.height / 2;
+    const center = async (selector: string) => {
+      const box = (await page.locator(selector).boundingBox())!;
+      return box.x + box.width / 2;
+    };
+    const expectProject = async (index: number) => {
+      await expect(carousel).toHaveAttribute("data-active-index", String(index));
+      await expect(page.locator("[data-project-name]")).toHaveText(showcaseProjects[index].name[locale]);
+      await expect(page.locator("[data-project-current]")).toHaveText(String(index + 1).padStart(2, "0"));
+      const active = page.locator('[data-slide-position="active"]');
+      await expect(active).toHaveAttribute("data-project-slide", showcaseProjects[index].id);
+      await expect(active.locator('[data-active-photo="true"] img')).toHaveAttribute("alt", showcaseProjects[index].name[locale]);
+      await expect(active).toHaveCSS("opacity", "1");
+      await expect.poll(async () => Math.abs(await center('[data-slide-position="active"]') - x)).toBeLessThan(2);
+      await expect.poll(async () => Math.abs(await center('[data-project-name]') - x)).toBeLessThan(3);
+      await expect(viewport).toHaveAttribute("data-dragging", "false");
+      await expect(carousel).toHaveAttribute("data-following", "false");
+    };
+    await expectProject(0);
+    const first = page.locator(`[data-project-slide="${showcaseProjects[0].id}"]`);
+    const caption = page.locator(`[data-project-caption="${showcaseProjects[0].id}"]`);
+    const imageTransform = await first.evaluate(element => getComputedStyle(element).transform);
+    const captionTransform = await caption.evaluate(element => getComputedStyle(element).transform);
+    await page.mouse.move(x - 100, y, { steps: 6 });
+    await page.mouse.move(x + 100, y, { steps: 6 });
+    await page.mouse.move(x, y + 30, { steps: 6 });
+    await expectProject(0);
+    expect(await first.evaluate(element => getComputedStyle(element).transform)).toBe(imageTransform);
+    expect(await caption.evaluate(element => getComputedStyle(element).transform)).toBe(captionTransform);
+    const scrollBefore = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
+    for (const [delta, index] of [[240, 1], [-240, 0], [-240, showcaseProjects.length - 1], [240, 0]]) {
+      await page.mouse.wheel(delta, 0);
+      await expectProject(index);
+      expect(await page.evaluate(() => scrollX)).toBe(scrollBefore.x);
+      expect(await page.evaluate(() => scrollY)).toBe(scrollBefore.y);
+    }
+    await page.mouse.wheel(4, 0); await expectProject(0); // Ignore tiny accidental horizontal movement.
+    await page.mouse.wheel(240, 0); await expectProject(1);
+    await page.keyboard.down("Shift");
+    try {
+      await page.mouse.wheel(0, 240); await expectProject(2);
+      await page.mouse.wheel(0, -240); await expectProject(1);
+    } finally { await page.keyboard.up("Shift"); }
+    expect(await page.evaluate(() => scrollY)).toBe(scrollBefore.y);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.mouse.wheel(240, 0); await expectProject(2);
+    expect(await page.locator('[data-slide-position="active"]').evaluate(element => parseFloat(getComputedStyle(element).transitionDuration))).toBeLessThan(.02);
+    const beforeVertical = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 180);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(beforeVertical + 40);
+    await expectProject(2);
+    await noOverflow(page);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+});
+
+test("Projects carousel follows mouse/touch dragging, snaps to the nearest project and preserves clicks", async ({ page }, testInfo) => {
+  await page.goto("/mn/projects");
+  const carousel = page.locator("[data-project-carousel]");
+  const viewport = page.locator("[data-project-viewport]");
+  const touch = testInfo.project.name === "mobile";
+  const client = touch ? await page.context().newCDPSession(page) : null;
+  const down = async (x: number, y: number) => {
+    if (client) await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    else { await page.mouse.move(x, y); await page.mouse.down(); }
+  };
+  const move = async (x: number, y: number) => {
+    if (client) await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    else await page.mouse.move(x, y, { steps: 6 });
+  };
+  const up = async () => {
+    if (client) await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    else await page.mouse.up();
+  };
+  const expectProject = async (index: number, photo = 0) => {
+    const project = showcaseProjects[index];
+    await expect(carousel).toHaveAttribute("data-active-index", String(index));
+    await expect(page.locator("[data-project-name]")).toHaveText(project.name.mn);
+    await expect(page.locator("[data-project-current]")).toHaveText(String(index + 1).padStart(2, "0"));
+    const active = page.locator('[data-slide-position="active"]');
+    await expect(active).toHaveAttribute("data-project-slide", project.id);
+    const image = active.locator('[data-active-photo="true"] img');
+    await expect(image).toHaveAttribute("alt", project.name.mn);
+    expect(new URL(await image.getAttribute("src") ?? "", "http://localhost").searchParams.get("url")).toBe(project.photos[photo]);
+    await expect(active).toHaveCSS("opacity", "1");
+    await expect.poll(async () => {
+      const box = (await active.boundingBox())!;
+      const stage = (await viewport.boundingBox())!;
+      return Math.abs(box.x + box.width / 2 - stage.x - stage.width / 2);
+    }).toBeLessThan(2);
+    await expect(viewport).toHaveAttribute("data-dragging", "false");
+  };
+  const beginDrag = async (progress: number) => {
+    await viewport.scrollIntoViewIfNeeded();
+    const stage = (await viewport.boundingBox())!;
+    const active = page.locator('[data-slide-position="active"]');
+    const center = (await active.boundingBox())!;
+    const caption = (await page.locator('[data-project-name]').boundingBox())!;
+    const next = (await page.locator('[data-slide-position="next"]').boundingBox())!;
+    const step = Math.max(80, Math.abs(next.x + next.width / 2 - center.x - center.width / 2));
+    const transform = await active.evaluate(element => getComputedStyle(element).transform);
+    const x = stage.x + stage.width / 2;
+    const y = stage.y + stage.height / 2;
+    await down(x, y);
+    await move(x - step * progress, y);
+    return { center, caption, next, transform };
+  };
+
+  try {
+    await viewport.scrollIntoViewIfNeeded();
+    await expectProject(0);
+    // Observe normal click delivery rather than inventing a project detail action.
+    await viewport.evaluate(element => {
+      const target = element as HTMLElement;
+      target.dataset.testClicks = "0";
+      target.addEventListener("click", () => { target.dataset.testClicks = String(Number(target.dataset.testClicks) + 1); });
+    });
+    const stage = (await viewport.boundingBox())!;
+    const x = stage.x + stage.width / 2, y = stage.y + stage.height / 2;
+    if (touch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await expect(viewport).toHaveAttribute("data-test-clicks", "1");
+    await down(x, y); await move(x + 3, y); // Ordinary hand jitter remains a click.
+    await expect(viewport).toHaveAttribute("data-dragging", "false");
+    await up();
+    await expect(viewport).toHaveAttribute("data-test-clicks", "2");
+    await expectProject(0);
+
+    const held = await beginDrag(.35);
+    await expect(viewport).toHaveAttribute("data-dragging", "true");
+    const oldCenter = page.locator('[data-slide-position="active"]');
+    await expect.poll(() => oldCenter.evaluate(element => getComputedStyle(element).transform)).not.toBe(held.transform);
+    const movingCenter = (await oldCenter.boundingBox())!;
+    const movingCaption = (await page.locator('[data-project-name]').boundingBox())!;
+    const movingNext = (await page.locator('[data-slide-position="next"]').boundingBox())!;
+    expect(movingCenter.x + movingCenter.width / 2).toBeLessThan(held.center.x + held.center.width / 2 - 8);
+    expect(movingCaption.x + movingCaption.width / 2).toBeLessThan(held.caption.x + held.caption.width / 2 - 8);
+    expect(Math.abs((movingCaption.x + movingCaption.width / 2 - held.caption.x - held.caption.width / 2) - (movingCenter.x + movingCenter.width / 2 - held.center.x - held.center.width / 2))).toBeLessThan(8);
+    expect(movingNext.x + movingNext.width / 2).toBeLessThan(held.next.x + held.next.width / 2 - 8);
+    await expect(oldCenter).toHaveCSS("transition-duration", "0s");
+    await up();
+    await expectProject(0); // Less than half a step returns to the current project.
+    await expect(viewport).toHaveAttribute("data-test-clicks", "2");
+    expect(parseFloat(await oldCenter.evaluate(element => getComputedStyle(element).transitionDuration))).toBeGreaterThan(0);
+
+    for (const [progress, index] of [[.75, 1], [-.75, 0], [-.75, showcaseProjects.length - 1], [.75, 0]]) {
+      await beginDrag(progress); await up(); await expectProject(index);
+    }
+    await page.locator("[data-project-next]").click(); await expectProject(1);
+    await page.locator("[data-project-prev]").click(); await expectProject(0);
+    await viewport.focus();
+    await page.keyboard.press("ArrowLeft"); await expectProject(showcaseProjects.length - 1);
+    await page.keyboard.press("ArrowRight"); await expectProject(0);
+
+    await page.locator("[data-project-next]").click(); await expectProject(1);
+    await beginDrag(.75); await up(); await expectProject(2);
+    await page.locator('[data-project-photo-choice="1"]').click(); await expectProject(2, 1);
+    await beginDrag(.35); await up(); await expectProject(2, 1);
+    await page.locator("[data-project-next]").click(); await expectProject(3);
+    await page.locator("[data-project-prev]").click(); await expectProject(2);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await beginDrag(.75); await up(); await expectProject(3);
+    await noOverflow(page);
+  } finally {
+    await client?.detach();
+  }
+});
+
+test("Projects carousel centers the active project, wraps, supports keyboard/swipe and reduced motion", async ({ page },testInfo) => {
+  await page.goto("/mn/projects");
+  const carousel=page.locator("[data-project-carousel]");
+  const viewport=page.locator("[data-project-viewport]");
+  const active=page.locator('[data-slide-position="active"]');
+  const width=page.viewportSize()!.width;
+  await expect(page.locator("[data-projects-hero]")).toHaveCSS("height",width>=1200?"420px":width>=768?"360px":"320px");
+  await viewport.scrollIntoViewIfNeeded();
+  await expect(active).toHaveCSS("opacity","1");
+  const center=(await active.boundingBox())!;
+  const stage=(await viewport.boundingBox())!;
+  expect(Math.abs(center.x+center.width/2-stage.x-stage.width/2)).toBeLessThan(2);
+  expect(center.x).toBeGreaterThanOrEqual(0);
+  expect(center.x+center.width).toBeLessThanOrEqual(width);
+  const previous=page.locator('[data-slide-position="previous"]');
+  const next=page.locator('[data-slide-position="next"]');
+  expect((await previous.boundingBox())!.width).toBeLessThan(center.width);
+  expect((await next.boundingBox())!.width).toBeLessThan(center.width);
+  expect((await previous.boundingBox())!.x).toBeLessThan(center.x);
+  expect((await next.boundingBox())!.x).toBeGreaterThan(center.x);
+  expect(Number(await previous.evaluate(element=>getComputedStyle(element).opacity))).toBeLessThan(1);
+  expect(await viewport.evaluate(element=>getComputedStyle(element).perspective)).not.toBe("none");
+  await page.locator("[data-project-next]").click();await expect(carousel).toHaveAttribute("data-active-index","1");
+  await page.locator("[data-project-prev]").click();await expect(carousel).toHaveAttribute("data-active-index","0");
+  await page.locator("[data-project-prev]").click();await expect(carousel).toHaveAttribute("data-active-index",String(showcaseProjects.length-1));
+  await page.locator("[data-project-next]").click();await expect(carousel).toHaveAttribute("data-active-index","0");
+  await viewport.focus();await page.keyboard.press("ArrowRight");await expect(carousel).toHaveAttribute("data-active-index","1");
+  await page.keyboard.press("ArrowLeft");await expect(carousel).toHaveAttribute("data-active-index","0");
+  await swipeProject(page,"left",testInfo.project.name==="mobile");await expect(carousel).toHaveAttribute("data-active-index","1");
+  await swipeProject(page,"right",testInfo.project.name==="mobile");await expect(carousel).toHaveAttribute("data-active-index","0");
+  if(testInfo.project.name==="mobile"){
+    await viewport.scrollIntoViewIfNeeded();const box=(await viewport.boundingBox())!;const before=await page.evaluate(()=>scrollY);
+    const client=await page.context().newCDPSession(page);const x=box.x+box.width/2,y=box.y+box.height*.7;
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+    for(let i=1;i<=8;i++)await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y-i*18}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await client.detach();
+    await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before+20);
+    await expect(carousel).toHaveAttribute("data-active-index","0");
+  }
+  await page.locator("footer").scrollIntoViewIfNeeded();await expect(page.locator("footer")).toBeInViewport();
+  expect(await page.evaluate(()=>document.body.style.overflow)).not.toBe("hidden");await noOverflow(page);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  expect(await active.evaluate(element=>parseFloat(getComputedStyle(element).transitionDuration))).toBeLessThan(.02);
+  await page.locator("[data-project-next]").click();await expect(carousel).toHaveAttribute("data-active-index","1");
+  await page.setViewportSize({width:320,height:720});await noOverflow(page);
+  expect(await page.locator("[data-projects-hero]").evaluate(hero=>hero.querySelector("[data-projects-intro]")!.getBoundingClientRect().bottom<=hero.getBoundingClientRect().bottom)).toBe(true);
 });
 
 test("contact map replaces the inquiry form in both languages", async ({ page }) => {

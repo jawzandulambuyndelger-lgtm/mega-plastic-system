@@ -1,7 +1,7 @@
 .catalog { color: #252d38; }
 .heading { margin-bottom: 38px; max-width: 860px; }
-.kicker { font-size: 14px; letter-spacing: .08em; color: #174a91; text-transform: uppercase; font-weight: 700; }
-.heading h2 { margin-top: 15px; font-size: clamp(32px,3vw,44px); font-weight: 650; letter-spacing: -.045em; }
+.kicker { font-size: 14px; letter-spacing: .08em; color: #174a91; text-transform: uppercase; font-weight: 400; }
+.heading h2 { margin-top: 15px; font-size: clamp(32px,3vw,44px); font-weight: 700; letter-spacing: -.045em; }
 .heading h2:focus { outline: none; }
 .heading > p:last-child { color: #657185; font-size: 18px; line-height: 1.8; margin-top: 18px; }
 .categories,.products { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px; }
@@ -12,16 +12,16 @@
 .categoryBody { padding: 28px; display: flex; flex-direction: column; flex: 1; }
 .categoryTitle { display: flex; align-items: center; gap: 13px; color: #07162c; }
 .categoryTitle svg { color: #397bff; }
-.categoryTitle h3 { font-size: 30px; letter-spacing: -.035em; font-weight: 650; }
+.categoryTitle h3 { font-size: 30px; letter-spacing: -.035em; font-weight: 500; }
 .categoryBody > p { font-size: 16px; line-height: 1.85; color: #657185; margin: 20px 0 26px; }
-.more { margin-top: auto; display: inline-flex; gap: 17px; align-items: center; color: #174a91; font-weight: 650; font-size: 16px; }
+.more { margin-top: auto; display: inline-flex; gap: 17px; align-items: center; color: #174a91; font-weight: 700; font-size: 16px; }
 .more svg,.productOpen svg { transition: transform .25s; }
 .categoryCard:hover { transform: translateY(-5px); border-color: #b6cef7; box-shadow: 0 18px 38px #07162c0e; }
 .categoryCard:hover img { transform: scale(1.035); }
 .categoryCard:hover .more svg,.productCard:hover .productOpen svg { transform: translateX(4px); }
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
 .tabs { display: flex; gap: 8px; padding: 6px; border-radius: 12px; background: #f0f4f9; }
-.tabs a { padding: 11px 22px; border-radius: 8px; font-size: 16px; font-weight: 650; transition: background .2s,color .2s; }
+.tabs a { padding: 11px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; transition: background .2s,color .2s; }
 .tabs a:hover { background: #e1e9f4; }
 .tabs .selected { color: #fff; background: #174a91; }
 .tabs .selected:hover { background: #174a91; }
@@ -37,19 +37,19 @@
 .identity { height: 255px; padding: 30px; background: #f2f5f9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; border-bottom: 1px solid #e8edf3; }
 .identity img { max-width: 170px; height: 70px; object-fit: contain; }
 .identity > svg { color: #397bff; }
-.identity span { color: #174a91; font-size: 20px; font-weight: 600; text-align: center; }
+.identity span { color: #174a91; font-size: 20px; font-weight: 500; text-align: center; }
 .productBody { padding: 26px; flex: 1; display: flex; flex-direction: column; }
-.brand { color: #174a91; font-size: 13px; font-weight: 700; letter-spacing: .06em; margin-bottom: 12px; }
+.brand { color: #174a91; font-size: 13px; font-weight: 400; letter-spacing: .06em; margin-bottom: 12px; }
 .productBody h3 { color: #07162c; font-size: 23px; line-height: 1.45; letter-spacing: -.03em; transition: color .25s; }
 .productCard:hover h3 { color: #174a91; }
 .description { margin: 17px 0 24px; font-size: 15px; line-height: 1.85; color: #657185; }
-.productOpen { display: flex; align-items: center; gap: 15px; width: fit-content; color: #174a91; border: 0; padding: 0; background: transparent; margin-top: auto; font-size: 16px; font-weight: 650; text-align: left; }
+.productOpen { display: flex; align-items: center; gap: 15px; width: fit-content; color: #174a91; border: 0; padding: 0; background: transparent; margin-top: auto; font-size: 16px; font-weight: 700; text-align: left; }
 .productOpen::after { content: ""; position: absolute; inset: 0; }
 .productOpen:focus-visible { outline: none; }
 .dialog { position: fixed; inset: 0; width: min(1200px,calc(100% - 56px)); max-width: none; max-height: calc(100dvh - 56px); padding: 0; margin: auto; border: 1px solid #e0e7f0; border-radius: 22px; background: #fff; color: #252d38; overflow: auto; overscroll-behavior: contain; box-shadow: 0 32px 100px #0005; }
 .dialog::backdrop { background: #07162cbd; backdrop-filter: blur(7px); }
 .modalBar { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; min-height: 70px; padding: 12px 22px 12px 32px; background: #fffffff5; border-bottom: 1px solid #e8edf3; backdrop-filter: blur(10px); }
-.modalBar > span { color: #174a91; font-size: 15px; font-weight: 700; letter-spacing: .04em; }
+.modalBar > span { color: #174a91; font-size: 15px; font-weight: 400; letter-spacing: .04em; }
 .modalBar button { display: grid; place-items: center; width: 44px; height: 44px; background: #f0f4f9; color: #07162c; border: 1px solid #e0e7f0; border-radius: 50%; }
 .modalBar button:hover { background: #e2ebf7; }
 .modalGrid { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: 40px; padding: 38px; }
@@ -59,10 +59,10 @@
 .modalIdentity { min-height: 390px; padding: 40px; border-radius: 12px; border: 1px solid #e1e8f1; background: #f3f6fa; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 32px; }
 .modalIdentity img { width: min(100%,240px); height: 100px; object-fit: contain; }
 .modalIdentity > svg { color: #397bff; }
-.modalIdentity > span { font-size: 28px; font-weight: 600; color: #174a91; text-align: center; }
+.modalIdentity > span { font-size: 28px; font-weight: 500; color: #174a91; text-align: center; }
 .technologyLink { display: flex; gap: 10px; align-items: center; color: #174a91; font-size: 15px; margin-top: 25px; }
 .modalCopy { min-width: 0; padding-top: 3px; }
-.modalCopy > h2 { margin-top: 15px; color: #07162c; font-size: clamp(26px,2.1vw,34px); font-weight: 650; line-height: 1.4; letter-spacing: -.04em; }
+.modalCopy > h2 { margin-top: 15px; color: #07162c; font-size: clamp(26px,2.1vw,34px); font-weight: 700; line-height: 1.4; letter-spacing: -.04em; }
 .modalCopy > h3 { margin-top: 28px; margin-bottom: 15px; font-size: 18px; color: #07162c; }
 .modalDescription { font-size: 16px; line-height: 1.85; color: #526073; }
 .specs { border-top: 1px solid #dfe7f1; }

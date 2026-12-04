@@ -1,7 +1,7 @@
 /* Shared readability and spacing for both languages. */
 .contact-location { min-width: 0; }
 .contact-map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 32px; }
-.contact-map-panel h2 { font-size: 30px; letter-spacing: -.04em; font-weight: 650; }
+.contact-map-panel h2 { font-size: 30px; letter-spacing: -.04em; font-weight: 700; }
 .contact-map-intro { color: var(--muted); font-size: 16px; line-height: 1.8; margin-block: 18px 26px; }
 .contact-map-panel .map-frame { height: 480px; border-radius: 12px; }
 .contact-map-panel > .text-link { margin-top: 16px; }

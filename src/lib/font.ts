@@ -1,3 +1,8 @@
-import localFont from "next/font/local";
+import { Montserrat } from "next/font/google";
 
-export const manrope = localFont({ src: "../../public/fonts/Manrope-Variable.ttf", variable: "--font-manrope", display: "swap", weight: "400 800" });
+// Next.js self-hosts the variable font; Cyrillic Extended covers Mongolian Ө/Ү.
+export const montserrat = Montserrat({
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  variable: "--font-montserrat",
+  display: "swap",
+});

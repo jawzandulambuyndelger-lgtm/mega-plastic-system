@@ -5,7 +5,7 @@ import { locales } from "@/lib/i18n";
 import { resolveLocale, type LocaleParams } from "@/lib/locale";
 import { siteUrl } from "@/lib/metadata";
 import { company } from "@/lib/content";
-import { manrope } from "@/lib/font";
+import { montserrat } from "@/lib/font";
 import "@/app/globals.css";
 import "@/app/home.css";
 import "@/app/readability.css";
@@ -26,7 +26,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const structuredData = {
     "@context": "https://schema.org", "@type": "Organization", name: company.name.mn, alternateName: company.name.en, url: siteUrl, foundingDate: "2013", logo: `${siteUrl}/images/brand/logo-original.webp`, email: company.email, telephone: ["+97699091783", "+97699214163"], sameAs: [company.instagram, company.facebook], address: { "@type": "PostalAddress", streetAddress: "Сонгинохайрхан дүүрэг, 20-р хороо, Сонсголонгийн гудамж, Мегапластик Системс ХХК-ийн байр", addressLocality: "Улаанбаатар", addressCountry: "MN" },
   };
-  return <html lang={locale} className={manrope.variable} data-scroll-behavior="smooth"><body>
+  return <html lang={locale} className={montserrat.variable} data-scroll-behavior="smooth"><body>
     <Header locale={locale} />
     <main id="main" tabIndex={-1}>{children}</main>
     <Footer locale={locale} />
